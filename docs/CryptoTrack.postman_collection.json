@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "CryptoTrack REST API",
+    "description": "Collection Postman pour tester tous les endpoints du backend CryptoTrack (BF01-BF13).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "portfolioId", "value": "1" },
+    { "key": "cryptoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "01 - Authentification",
+      "item": [
+        {
+          "name": "BF01 - Inscription",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Et-thami Rania\",\n  \"email\": \"rania@cryptotrack.com\",\n  \"password\": \"User123!\",\n  \"preferredCurrency\": \"USD\"\n}"
+            }
+          }
+        },
+        {
+          "name": "BF02 - Connexion (User)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@cryptotrack.com\",\n  \"password\": \"User123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "BF02 - Connexion (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@cryptotrack.com\",\n  \"password\": \"Admin123!\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Profil (BF03)",
+      "item": [
+        {
+          "name": "Consulter mon profil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/users/me"
+          }
+        },
+        {
+          "name": "Modifier mon profil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/users/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Boudil Anas\",\n  \"preferredCurrency\": \"USD\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Marché & Favoris (BF04-BF07)",
+      "item": [
+        {
+          "name": "BF04 - Liste des cryptos",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cryptos" }
+        },
+        {
+          "name": "BF05 - Actualiser depuis CoinGecko",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/cryptos/refresh" }
+        },
+        {
+          "name": "BF06 - Détail crypto",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cryptos/{{cryptoId}}" }
+        },
+        {
+          "name": "BF06 - Graphique historique (7j)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cryptos/{{cryptoId}}/chart?days=7" }
+        },
+        {
+          "name": "BF07 - Ajouter aux favoris",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/favorites/{{cryptoId}}"
+          }
+        },
+        {
+          "name": "BF07 - Liste des favoris",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/favorites"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Portefeuille & Trading Simulé (BF08-BF12)",
+      "item": [
+        {
+          "name": "BF08 - Lister mes portefeuilles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/portfolios"
+          }
+        },
+        {
+          "name": "BF08 - Créer un portefeuille",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/portfolios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Stratégie Altcoins\",\n  \"description\": \"Portefeuille de test\",\n  \"initialBalance\": 5000\n}"
+            }
+          }
+        },
+        {
+          "name": "BF09 - Achat simulé (BUY)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/portfolios/{{portfolioId}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cryptoId\": 1,\n  \"type\": \"BUY\",\n  \"quantity\": 0.05,\n  \"note\": \"Achat test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "BF10 - Vente simulée (SELL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/portfolios/{{portfolioId}}/transactions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cryptoId\": 1,\n  \"type\": \"SELL\",\n  \"quantity\": 0.01,\n  \"note\": \"Vente test\"\n}"
+            }
+          }
+        },
+        {
+          "name": "BF11 - Historique global",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/transactions"
+          }
+        },
+        {
+          "name": "BF12 - Statistiques du portefeuille",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/portfolios/{{portfolioId}}/stats"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Administration (BF13)",
+      "item": [
+        {
+          "name": "Statistiques globales",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        },
+        {
+          "name": "Liste des utilisateurs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        },
+        {
+          "name": "Ajouter une crypto au catalogue",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/cryptos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coingeckoId\": \"uniswap\",\n  \"symbol\": \"UNI\",\n  \"name\": \"Uniswap\",\n  \"currentPrice\": 12.5,\n  \"marketCapRank\": 20,\n  \"active\": true\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
